@@ -41,35 +41,32 @@ import {
 } from '@/components/ui/dialog'
 import PayService from './PayService'
 
-const COUNTRIES = [
-  // Europe
+const COUNTRIES: readonly string[] = [
   'Austria', 'Belgium', 'Bulgaria', 'Croatia', 'Cyprus', 'Czechia',
   'Denmark', 'Estonia', 'Finland', 'France', 'Germany', 'Greece',
   'Hungary', 'Ireland', 'Italy', 'Latvia', 'Lithuania', 'Luxembourg',
   'Netherlands', 'Norway', 'Poland', 'Portugal', 'Romania', 'Slovakia',
   'Slovenia', 'Spain', 'Sweden', 'Switzerland', 'Ukraine',
   'United Kingdom',
-  // Americas
   'Argentina', 'Bolivia', 'Brazil', 'Canada', 'Chile', 'Colombia',
   'Costa Rica', 'Cuba', 'Dominican Republic', 'Ecuador', 'El Salvador',
   'Guatemala', 'Honduras', 'Mexico', 'Nicaragua', 'Panama', 'Paraguay',
   'Peru', 'United States', 'Uruguay', 'Venezuela',
-]
+] as const
 
-/* ---------- date helpers (no date-fns) ---------- */
-const MONTHS = [
+const MONTHS: readonly string[] = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
-]
+] as const
 
-function formatLong(date: Date) {
+function formatLong(date: Date): string {
   return `${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`
 }
 
-function formatISO(date: Date) {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
+function formatISO(date: Date): string {
+  const y: number = date.getFullYear()
+  const m: string = String(date.getMonth() + 1).padStart(2, '0')
+  const d: string = String(date.getDate()).padStart(2, '0')
   return `${y}-${m}-${d}`
 }
 
@@ -85,10 +82,12 @@ type DocForm = {
   gender: Gender
 }
 
-type Errors = Partial<Record<keyof DocForm, string>>
+type FieldKey = keyof DocForm
+type Errors = Partial<Record<FieldKey, string>>
+type Touched = Partial<Record<FieldKey, boolean>>
 
-export default function DocCreator() {
-  const fileInputRef = useRef<HTMLInputElement>(null)
+export default function DocCreator(): React.ReactElement {
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   const [form, setForm] = useState<DocForm>({
     photo: null,
@@ -101,27 +100,30 @@ export default function DocCreator() {
   })
 
   const [errors, setErrors] = useState<Errors>({})
-  const [touched, setTouched] = useState<Partial<Record<keyof DocForm, boolean>>>({})
+  const [touched, setTouched] = useState<Touched>({})
 
-  const [isGenerating, setIsGenerating] = useState(false)
-  const [isGenerated, setIsGenerated] = useState(false)
-  const [payOpen, setPayOpen] = useState(false)
-  const [isPaid, setIsPaid] = useState(false)
+  const [isGenerating, setIsGenerating] = useState<boolean>(false)
+  const [isGenerated, setIsGenerated] = useState<boolean>(false)
+  const [payOpen, setPayOpen] = useState<boolean>(false)
+  const [isPaid, setIsPaid] = useState<boolean>(false)
 
   /* ---------- validation ---------- */
-  const validateField = <K extends keyof DocForm>(key: K, value: DocForm[K]): string | undefined => {
+  const validateField = <K extends FieldKey>(
+    key: K,
+    value: DocForm[K]
+  ): string | undefined => {
     switch (key) {
       case 'photo':
         return value ? undefined : 'Photo is required'
       case 'firstName': {
-        const v = (value as string).trim()
+        const v: string = (value as string).trim()
         if (!v) return 'First name is required'
         if (v.length < 2) return 'At least 2 characters'
         if (!/^[a-zA-Z\u00C0-\u024F\s'-]+$/.test(v)) return 'Letters only'
         return undefined
       }
       case 'lastName': {
-        const v = (value as string).trim()
+        const v: string = (value as string).trim()
         if (!v) return 'Last name is required'
         if (v.length < 2) return 'At least 2 characters'
         if (!/^[a-zA-Z\u00C0-\u024F\s'-]+$/.test(v)) return 'Letters only'
@@ -129,10 +131,10 @@ export default function DocCreator() {
       }
       case 'birthDate': {
         if (!value) return 'Birth date is required'
-        const d = value as Date
-        const today = new Date()
+        const d: Date = value as Date
+        const today: Date = new Date()
         if (d > today) return 'Cannot be in the future'
-        const age = today.getFullYear() - d.getFullYear()
+        const age: number = today.getFullYear() - d.getFullYear()
         if (age < 18) return 'Must be 18 or older'
         if (age > 120) return 'Invalid date'
         return undefined
@@ -148,69 +150,78 @@ export default function DocCreator() {
 
   const validateAll = (): Errors => {
     const next: Errors = {}
-    ;(Object.keys(form) as (keyof DocForm)[]).forEach((k) => {
+    ;(Object.keys(form) as FieldKey[]).forEach((k: FieldKey) => {
       if (k === 'photoPreview') return
-      const err = validateField(k, form[k])
+      const err: string | undefined = validateField(k, form[k])
       if (err) next[k] = err
     })
     return next
   }
 
-  const isValid = useMemo(() => Object.keys(validateAll()).length === 0, [form])
+  const isValid: boolean = useMemo(
+    () => Object.keys(validateAll()).length === 0,
+    [form]
+  )
 
-  const update = <K extends keyof DocForm>(key: K, value: DocForm[K]) => {
-    setForm((prev) => ({ ...prev, [key]: value }))
+  const update = <K extends FieldKey>(key: K, value: DocForm[K]): void => {
+    setForm((prev: DocForm) => ({ ...prev, [key]: value }))
     if (key !== 'photo' && key !== 'photoPreview') setIsGenerated(false)
-    // live-clear / update error if field was touched
     if (touched[key]) {
-      setErrors((prev) => ({ ...prev, [key]: validateField(key, value) }))
+      setErrors((prev: Errors) => ({
+        ...prev,
+        [key]: validateField(key, value),
+      }))
     }
   }
 
-  const markTouched = (key: keyof DocForm) => {
-    setTouched((prev) => ({ ...prev, [key]: true }))
-    setErrors((prev) => ({ ...prev, [key]: validateField(key, form[key]) }))
+  const markTouched = (key: FieldKey): void => {
+    setTouched((prev: Touched) => ({ ...prev, [key]: true }))
+    setErrors((prev: Errors) => ({
+      ...prev,
+      [key]: validateField(key, form[key]),
+    }))
   }
 
-  const handlePhoto = (file: File | null) => {
+  const handlePhoto = (file: File | null): void => {
     if (!file) {
       update('photo', null)
       update('photoPreview', null)
       markTouched('photo')
       return
     }
-    // basic file validation
     if (!file.type.startsWith('image/')) {
-      setErrors((prev) => ({ ...prev, photo: 'Must be an image file' }))
+      setErrors((prev: Errors) => ({
+        ...prev,
+        photo: 'Must be an image file',
+      }))
       return
     }
     if (file.size > 8 * 1024 * 1024) {
-      setErrors((prev) => ({ ...prev, photo: 'Max size 8 MB' }))
+      setErrors((prev: Errors) => ({ ...prev, photo: 'Max size 8 MB' }))
       return
     }
-    const reader = new FileReader()
-    reader.onload = () => {
-      setForm((prev) => ({
+    const reader: FileReader = new FileReader()
+    reader.onload = (): void => {
+      setForm((prev: DocForm) => ({
         ...prev,
         photo: file,
         photoPreview: reader.result as string,
       }))
-      setTouched((prev) => ({ ...prev, photo: true }))
-      setErrors((prev) => ({ ...prev, photo: undefined }))
+      setTouched((prev: Touched) => ({ ...prev, photo: true }))
+      setErrors((prev: Errors) => ({ ...prev, photo: undefined }))
       setIsGenerated(false)
     }
     reader.readAsDataURL(file)
   }
 
-  const handleStartClick = () => {
-    // touch all fields + validate before proceeding
-    const allTouched: Partial<Record<keyof DocForm, boolean>> = {}
-    ;(Object.keys(form) as (keyof DocForm)[]).forEach((k) => {
+  const handleStartClick = (): void => {
+    const allTouched: Touched = {}
+    ;(Object.keys(form) as FieldKey[]).forEach((k: FieldKey) => {
       if (k !== 'photoPreview') allTouched[k] = true
     })
     setTouched(allTouched)
 
-    const nextErrors = validateAll()
+    const nextErrors: Errors = validateAll()
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
     if (isGenerating) return
@@ -222,24 +233,28 @@ export default function DocCreator() {
     }
   }
 
-  const runGenerate = async () => {
+  const runGenerate = async (): Promise<void> => {
     setIsGenerating(true)
     setIsGenerated(false)
     try {
-      await new Promise((r) => setTimeout(r, 1400)) // replace with API
+      await new Promise<void>((resolve) =>
+        setTimeout(resolve, 1400)
+      )
       setIsGenerated(true)
     } finally {
       setIsGenerating(false)
     }
   }
 
-  const handlePaid = async () => {
+  const handlePaid = async (): Promise<void> => {
     setIsPaid(true)
     setPayOpen(false)
     await runGenerate()
   }
 
-  const birthLabel = form.birthDate ? formatLong(form.birthDate) : 'Pick a date'
+  const birthLabel: string = form.birthDate
+    ? formatLong(form.birthDate)
+    : 'Pick a date'
 
   return (
     <div className="flex flex-col gap-3 px-3 py-3">
@@ -268,26 +283,14 @@ export default function DocCreator() {
                 <span className="text-[10px] font-medium">Tap to upload</span>
               </div>
             )}
-            <div
-              className="
-                absolute bottom-1.5 right-1.5 flex h-7 w-7
-                items-center justify-center rounded-full
-                bg-primary text-primary-foreground shadow-md
-              "
-            >
+            <div className="absolute bottom-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md">
               <Upload className="h-3.5 w-3.5" strokeWidth={2.6} />
             </div>
           </div>
         </PreviewCard>
 
         <PreviewCard label="Finished" badge="Output">
-          <div
-            className="
-              relative flex aspect-[3/4] w-full
-              items-center justify-center overflow-hidden
-              rounded-lg bg-muted/40
-            "
-          >
+          <div className="relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-lg bg-muted/40">
             {isGenerated && form.photoPreview ? (
               <>
                 <img
@@ -382,10 +385,12 @@ export default function DocCreator() {
             type="file"
             accept="image/*"
             className="hidden"
-            onChange={(e) => handlePhoto(e.target.files?.[0] ?? null)}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+              handlePhoto(e.target.files?.[0] ?? null)
+            }
           />
 
-          {/* COUNTRY — moved to top */}
+          {/* COUNTRY */}
           <div className="flex flex-col gap-1">
             <Label className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
               <Globe className="h-3 w-3" />
@@ -393,7 +398,8 @@ export default function DocCreator() {
             </Label>
             <Select
               value={form.country}
-              onValueChange={(v) => {
+              onValueChange={(v: string | null) => {
+                if (!v) return
                 update('country', v)
                 markTouched('country')
               }}
@@ -402,13 +408,17 @@ export default function DocCreator() {
                 onBlur={() => markTouched('country')}
                 className={`
                   h-8 rounded-lg text-[11px]
-                  ${touched.country && errors.country ? 'border-red-500/60' : ''}
+                  ${
+                    touched.country && errors.country
+                      ? 'border-red-500/60'
+                      : ''
+                  }
                 `}
               >
                 <SelectValue placeholder="Select a country" />
               </SelectTrigger>
               <SelectContent className="max-h-56">
-                {COUNTRIES.map((c) => (
+                {COUNTRIES.map((c: string) => (
                   <SelectItem key={c} value={c} className="text-[11px]">
                     {c}
                   </SelectItem>
@@ -463,15 +473,24 @@ export default function DocCreator() {
               </Label>
               <Input
                 value={form.firstName}
-                onChange={(e) => update('firstName', e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  update('firstName', e.target.value)
+                }
                 onBlur={() => markTouched('firstName')}
                 placeholder="John"
                 className={`
                   h-8 rounded-lg text-[11px]
-                  ${touched.firstName && errors.firstName ? 'border-red-500/60' : ''}
+                  ${
+                    touched.firstName && errors.firstName
+                      ? 'border-red-500/60'
+                      : ''
+                  }
                 `}
               />
-              <FieldError show={!!touched.firstName} message={errors.firstName} />
+              <FieldError
+                show={!!touched.firstName}
+                message={errors.firstName}
+              />
             </div>
             <div className="flex flex-col gap-1">
               <Label className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
@@ -480,58 +499,63 @@ export default function DocCreator() {
               </Label>
               <Input
                 value={form.lastName}
-                onChange={(e) => update('lastName', e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  update('lastName', e.target.value)
+                }
                 onBlur={() => markTouched('lastName')}
                 placeholder="Doe"
                 className={`
                   h-8 rounded-lg text-[11px]
-                  ${touched.lastName && errors.lastName ? 'border-red-500/60' : ''}
+                  ${
+                    touched.lastName && errors.lastName
+                      ? 'border-red-500/60'
+                      : ''
+                  }
                 `}
               />
-              <FieldError show={!!touched.lastName} message={errors.lastName} />
+              <FieldError
+                show={!!touched.lastName}
+                message={errors.lastName}
+              />
             </div>
           </div>
 
-          {/* BIRTHDATE — shadcn date picker */}
+          {/* BIRTHDATE */}
           <div className="flex flex-col gap-1">
             <Label className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
               <CalendarIcon className="h-3 w-3" />
               Birth date
             </Label>
             <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onBlur={() => markTouched('birthDate')}
-                  className={`
-                    h-8 w-full justify-start rounded-lg px-2.5
-                    text-left text-[11px] font-normal
-                    ${form.birthDate ? '' : 'text-muted-foreground'}
-                    ${touched.birthDate && errors.birthDate ? 'border-red-500/60' : ''}
-                  `}
-                >
-                  <CalendarIcon className="mr-1.5 h-3.5 w-3.5" />
-                  {birthLabel}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent
-                className="w-auto p-0"
-                align="start"
-                side="top"
-                collisionPadding={12}
+              <PopoverTrigger
+                onBlur={() => markTouched('birthDate')}
+                className={`
+                  flex h-8 w-full items-center justify-start rounded-lg border
+                  border-border/60 bg-background px-2.5 text-left
+                  text-[11px] font-normal
+                  ${form.birthDate ? '' : 'text-muted-foreground'}
+                  ${
+                    touched.birthDate && errors.birthDate
+                      ? 'border-red-500/60'
+                      : ''
+                  }
+                `}
               >
+                <CalendarIcon className="mr-1.5 h-3.5 w-3.5" />
+                {birthLabel}
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start" side="top">
                 <Calendar
                   mode="single"
                   selected={form.birthDate}
-                  onSelect={(d) => {
+                  onSelect={(d: Date | undefined) => {
                     update('birthDate', d)
                     markTouched('birthDate')
                   }}
                   captionLayout="dropdown"
-                  fromYear={1900}
-                  toYear={new Date().getFullYear()}
-                  disabled={(date) =>
+                  startMonth={new Date(1900, 0)}
+                  endMonth={new Date()}
+                  disabled={(date: Date) =>
                     date > new Date() || date < new Date('1900-01-01')
                   }
                   initialFocus
@@ -547,7 +571,7 @@ export default function DocCreator() {
               Gender
             </Label>
             <div className="grid grid-cols-2 gap-2">
-              {(['man', 'woman'] as const).map((g) => (
+              {(['man', 'woman'] as const).map((g: 'man' | 'woman') => (
                 <Button
                   key={g}
                   type="button"
@@ -603,7 +627,7 @@ function FieldError({
 }: {
   show: boolean
   message?: string
-}) {
+}): React.ReactElement | null {
   if (!show || !message) return null
   return (
     <p className="flex items-center gap-1 text-[9px] font-medium leading-tight text-red-500">
@@ -621,7 +645,7 @@ function PreviewCard({
   label: string
   badge: string
   children: React.ReactNode
-}) {
+}): React.ReactElement {
   return (
     <Card className="overflow-hidden border-border/60 bg-card/60">
       <div className="flex items-center justify-between px-2 pt-2 pb-1.5">

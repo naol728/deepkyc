@@ -53,65 +53,66 @@ import {
 } from '@/components/ui/dialog'
 import PayService from './PayService'
 
-/* ---------- country data with ISO code + flag emoji ---------- */
+/* ---------- country data with ISO code + flagcdn code + emoji ---------- */
 type CountryInfo = {
   name: string
-  code: string
-  flag: string
+  code: string   // ISO 3166-1 alpha-2 (lowercase, for flagcdn.com)
+  iso3: string   // 3-letter code shown in UI
+  flag: string   // emoji fallback
 }
 
 const COUNTRIES: readonly CountryInfo[] = [
-  { name: 'Austria', code: 'AUT', flag: '🇦🇹' },
-  { name: 'Belgium', code: 'BEL', flag: '🇧🇪' },
-  { name: 'Bulgaria', code: 'BGR', flag: '🇧🇬' },
-  { name: 'Croatia', code: 'HRV', flag: '🇭🇷' },
-  { name: 'Cyprus', code: 'CYP', flag: '🇨🇾' },
-  { name: 'Czechia', code: 'CZE', flag: '🇨🇿' },
-  { name: 'Denmark', code: 'DNK', flag: '🇩🇰' },
-  { name: 'Estonia', code: 'EST', flag: '🇪🇪' },
-  { name: 'Finland', code: 'FIN', flag: '🇫🇮' },
-  { name: 'France', code: 'FRA', flag: '🇫🇷' },
-  { name: 'Germany', code: 'DEU', flag: '🇩🇪' },
-  { name: 'Greece', code: 'GRC', flag: '🇬🇷' },
-  { name: 'Hungary', code: 'HUN', flag: '🇭🇺' },
-  { name: 'Ireland', code: 'IRL', flag: '🇮🇪' },
-  { name: 'Italy', code: 'ITA', flag: '🇮🇹' },
-  { name: 'Latvia', code: 'LVA', flag: '🇱🇻' },
-  { name: 'Lithuania', code: 'LTU', flag: '🇱🇹' },
-  { name: 'Luxembourg', code: 'LUX', flag: '🇱🇺' },
-  { name: 'Netherlands', code: 'NLD', flag: '🇳🇱' },
-  { name: 'Norway', code: 'NOR', flag: '🇳🇴' },
-  { name: 'Poland', code: 'POL', flag: '🇵🇱' },
-  { name: 'Portugal', code: 'PRT', flag: '🇵🇹' },
-  { name: 'Romania', code: 'ROU', flag: '🇷🇴' },
-  { name: 'Slovakia', code: 'SVK', flag: '🇸🇰' },
-  { name: 'Slovenia', code: 'SVN', flag: '🇸🇮' },
-  { name: 'Spain', code: 'ESP', flag: '🇪🇸' },
-  { name: 'Sweden', code: 'SWE', flag: '🇸🇪' },
-  { name: 'Switzerland', code: 'CHE', flag: '🇨🇭' },
-  { name: 'Ukraine', code: 'UKR', flag: '🇺🇦' },
-  { name: 'United Kingdom', code: 'GBR', flag: '🇬🇧' },
-  { name: 'Argentina', code: 'ARG', flag: '🇦🇷' },
-  { name: 'Bolivia', code: 'BOL', flag: '🇧🇴' },
-  { name: 'Brazil', code: 'BRA', flag: '🇧🇷' },
-  { name: 'Canada', code: 'CAN', flag: '🇨🇦' },
-  { name: 'Chile', code: 'CHL', flag: '🇨🇱' },
-  { name: 'Colombia', code: 'COL', flag: '🇨🇴' },
-  { name: 'Costa Rica', code: 'CRI', flag: '🇨🇷' },
-  { name: 'Cuba', code: 'CUB', flag: '🇨🇺' },
-  { name: 'Dominican Republic', code: 'DOM', flag: '🇩🇴' },
-  { name: 'Ecuador', code: 'ECU', flag: '🇪🇨' },
-  { name: 'El Salvador', code: 'SLV', flag: '🇸🇻' },
-  { name: 'Guatemala', code: 'GTM', flag: '🇬🇹' },
-  { name: 'Honduras', code: 'HND', flag: '🇭🇳' },
-  { name: 'Mexico', code: 'MEX', flag: '🇲🇽' },
-  { name: 'Nicaragua', code: 'NIC', flag: '🇳🇮' },
-  { name: 'Panama', code: 'PAN', flag: '🇵🇦' },
-  { name: 'Paraguay', code: 'PRY', flag: '🇵🇾' },
-  { name: 'Peru', code: 'PER', flag: '🇵🇪' },
-  { name: 'United States', code: 'USA', flag: '🇺🇸' },
-  { name: 'Uruguay', code: 'URY', flag: '🇺🇾' },
-  { name: 'Venezuela', code: 'VEN', flag: '🇻🇪' },
+  { name: 'Austria', code: 'at', iso3: 'AUT', flag: '🇦🇹' },
+  { name: 'Belgium', code: 'be', iso3: 'BEL', flag: '🇧🇪' },
+  { name: 'Bulgaria', code: 'bg', iso3: 'BGR', flag: '🇧🇬' },
+  { name: 'Croatia', code: 'hr', iso3: 'HRV', flag: '🇭🇷' },
+  { name: 'Cyprus', code: 'cy', iso3: 'CYP', flag: '🇨🇾' },
+  { name: 'Czechia', code: 'cz', iso3: 'CZE', flag: '🇨🇿' },
+  { name: 'Denmark', code: 'dk', iso3: 'DNK', flag: '🇩🇰' },
+  { name: 'Estonia', code: 'ee', iso3: 'EST', flag: '🇪🇪' },
+  { name: 'Finland', code: 'fi', iso3: 'FIN', flag: '🇫🇮' },
+  { name: 'France', code: 'fr', iso3: 'FRA', flag: '🇫🇷' },
+  { name: 'Germany', code: 'de', iso3: 'DEU', flag: '🇩🇪' },
+  { name: 'Greece', code: 'gr', iso3: 'GRC', flag: '🇬🇷' },
+  { name: 'Hungary', code: 'hu', iso3: 'HUN', flag: '🇭🇺' },
+  { name: 'Ireland', code: 'ie', iso3: 'IRL', flag: '🇮🇪' },
+  { name: 'Italy', code: 'it', iso3: 'ITA', flag: '🇮🇹' },
+  { name: 'Latvia', code: 'lv', iso3: 'LVA', flag: '🇱🇻' },
+  { name: 'Lithuania', code: 'lt', iso3: 'LTU', flag: '🇱🇹' },
+  { name: 'Luxembourg', code: 'lu', iso3: 'LUX', flag: '🇱🇺' },
+  { name: 'Netherlands', code: 'nl', iso3: 'NLD', flag: '🇳🇱' },
+  { name: 'Norway', code: 'no', iso3: 'NOR', flag: '🇳🇴' },
+  { name: 'Poland', code: 'pl', iso3: 'POL', flag: '🇵🇱' },
+  { name: 'Portugal', code: 'pt', iso3: 'PRT', flag: '🇵🇹' },
+  { name: 'Romania', code: 'ro', iso3: 'ROU', flag: '🇷🇴' },
+  { name: 'Slovakia', code: 'sk', iso3: 'SVK', flag: '🇸🇰' },
+  { name: 'Slovenia', code: 'si', iso3: 'SVN', flag: '🇸🇮' },
+  { name: 'Spain', code: 'es', iso3: 'ESP', flag: '🇪🇸' },
+  { name: 'Sweden', code: 'se', iso3: 'SWE', flag: '🇸🇪' },
+  { name: 'Switzerland', code: 'ch', iso3: 'CHE', flag: '🇨🇭' },
+  { name: 'Ukraine', code: 'ua', iso3: 'UKR', flag: '🇺🇦' },
+  { name: 'United Kingdom', code: 'gb', iso3: 'GBR', flag: '🇬🇧' },
+  { name: 'Argentina', code: 'ar', iso3: 'ARG', flag: '🇦🇷' },
+  { name: 'Bolivia', code: 'bo', iso3: 'BOL', flag: '🇧🇴' },
+  { name: 'Brazil', code: 'br', iso3: 'BRA', flag: '🇧🇷' },
+  { name: 'Canada', code: 'ca', iso3: 'CAN', flag: '🇨🇦' },
+  { name: 'Chile', code: 'cl', iso3: 'CHL', flag: '🇨🇱' },
+  { name: 'Colombia', code: 'co', iso3: 'COL', flag: '🇨🇴' },
+  { name: 'Costa Rica', code: 'cr', iso3: 'CRI', flag: '🇨🇷' },
+  { name: 'Cuba', code: 'cu', iso3: 'CUB', flag: '🇨🇺' },
+  { name: 'Dominican Republic', code: 'do', iso3: 'DOM', flag: '🇩🇴' },
+  { name: 'Ecuador', code: 'ec', iso3: 'ECU', flag: '🇪🇨' },
+  { name: 'El Salvador', code: 'sv', iso3: 'SLV', flag: '🇸🇻' },
+  { name: 'Guatemala', code: 'gt', iso3: 'GTM', flag: '🇬🇹' },
+  { name: 'Honduras', code: 'hn', iso3: 'HND', flag: '🇭🇳' },
+  { name: 'Mexico', code: 'mx', iso3: 'MEX', flag: '🇲🇽' },
+  { name: 'Nicaragua', code: 'ni', iso3: 'NIC', flag: '🇳🇮' },
+  { name: 'Panama', code: 'pa', iso3: 'PAN', flag: '🇵🇦' },
+  { name: 'Paraguay', code: 'py', iso3: 'PRY', flag: '🇵🇾' },
+  { name: 'Peru', code: 'pe', iso3: 'PER', flag: '🇵🇪' },
+  { name: 'United States', code: 'us', iso3: 'USA', flag: '🇺🇸' },
+  { name: 'Uruguay', code: 'uy', iso3: 'URY', flag: '🇺🇾' },
+  { name: 'Venezuela', code: 've', iso3: 'VEN', flag: '🇻🇪' },
 ] as const
 
 const MONTHS: readonly string[] = [
@@ -137,6 +138,25 @@ function formatISO(date: Date): string {
 function makeSerial(countryCode: string): string {
   const rand = Math.random().toString(36).slice(2, 8).toUpperCase()
   return `${countryCode || 'DOC'}-${rand}-KYC`
+}
+
+/* ---------- flag image component (reliable on all platforms) ---------- */
+function FlagImg({
+  code,
+  className = 'h-3.5 w-5',
+}: {
+  code: string
+  className?: string
+}) {
+  return (
+    <img
+      src={`https://flagcdn.com/w40/${code}.png`}
+      srcSet={`https://flagcdn.com/w80/${code}.png 2x`}
+      alt={code}
+      loading="lazy"
+      className={`${className} shrink-0 rounded-[2px] object-cover ring-1 ring-black/10`}
+    />
+  )
 }
 
 type Gender = 'man' | 'woman' | ''
@@ -305,7 +325,7 @@ export default function DocCreator(): React.ReactElement {
   const runGenerate = async (): Promise<void> => {
     setIsGenerating(true)
     setIsGenerated(false)
-    const code = getCountry(form.country)?.code || 'INT'
+    const code = getCountry(form.country)?.iso3 || 'INT'
     setSerial(makeSerial(code))
     try {
       await new Promise<void>((resolve) => setTimeout(resolve, 1600))
@@ -410,8 +430,11 @@ export default function DocCreator(): React.ReactElement {
                   <p className="truncate text-[9px] font-bold leading-tight text-white">
                     {form.firstName} {form.lastName}
                   </p>
-                  <p className="truncate text-[8px] leading-tight text-white/75">
-                    {selectedCountry?.flag} {form.country} ·{' '}
+                  <p className="flex items-center gap-1 truncate text-[8px] leading-tight text-white/75">
+                    {selectedCountry && (
+                      <FlagImg code={selectedCountry.code} className="h-2.5 w-3.5" />
+                    )}
+                    {form.country} ·{' '}
                     {form.birthDate ? formatISO(form.birthDate) : ''}
                   </p>
                 </div>
@@ -522,15 +545,22 @@ export default function DocCreator(): React.ReactElement {
             }
           />
 
-          {/* COUNTRY WITH FLAGS */}
+          {/* COUNTRY WITH IMAGE FLAGS */}
           <div className="flex flex-col gap-1">
             <Label className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
               <span className="flex items-center gap-1">
                 <Globe className="h-3 w-3" />
                 Country
               </span>
-              <span className="font-mono text-[8px] text-primary/70">
-                {selectedCountry ? `${selectedCountry.flag} ${selectedCountry.code}` : 'ISO ---'}
+              <span className="flex items-center gap-1 font-mono text-[8px] text-primary/70">
+                {selectedCountry ? (
+                  <>
+                    <FlagImg code={selectedCountry.code} className="h-2.5 w-3.5" />
+                    {selectedCountry.iso3}
+                  </>
+                ) : (
+                  'ISO ---'
+                )}
               </span>
             </Label>
             <Select
@@ -554,7 +584,7 @@ export default function DocCreator(): React.ReactElement {
                 <SelectValue placeholder="Select a country">
                   {selectedCountry ? (
                     <span className="flex items-center gap-1.5">
-                      <span className="text-sm leading-none">{selectedCountry.flag}</span>
+                      <FlagImg code={selectedCountry.code} className="h-3 w-4" />
                       <span>{selectedCountry.name}</span>
                     </span>
                   ) : (
@@ -565,11 +595,11 @@ export default function DocCreator(): React.ReactElement {
               <SelectContent className="max-h-56">
                 {COUNTRIES.map((c: CountryInfo) => (
                   <SelectItem key={c.name} value={c.name} className="text-[11px]">
-                    <span className="flex items-center gap-2">
-                      <span className="text-sm leading-none">{c.flag}</span>
+                    <span className="flex w-full items-center gap-2">
+                      <FlagImg code={c.code} className="h-3 w-4" />
                       <span>{c.name}</span>
                       <span className="ml-auto font-mono text-[9px] text-muted-foreground">
-                        {c.code}
+                        {c.iso3}
                       </span>
                     </span>
                   </SelectItem>

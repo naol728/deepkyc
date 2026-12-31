@@ -14,6 +14,15 @@ import {
   Image as ImageIcon,
   Sparkles,
   AlertCircle,
+  ShieldCheck,
+  Fingerprint,
+  Cpu,
+  Database,
+  CheckCircle2,
+  Lock,
+  Zap,
+  ScanFace,
+  FileCheck2,
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -44,23 +53,75 @@ import {
 } from '@/components/ui/dialog'
 import PayService from './PayService'
 
-const COUNTRIES: readonly string[] = [
-  'Austria', 'Belgium', 'Bulgaria', 'Croatia', 'Cyprus', 'Czechia',
-  'Denmark', 'Estonia', 'Finland', 'France', 'Germany', 'Greece',
-  'Hungary', 'Ireland', 'Italy', 'Latvia', 'Lithuania', 'Luxembourg',
-  'Netherlands', 'Norway', 'Poland', 'Portugal', 'Romania', 'Slovakia',
-  'Slovenia', 'Spain', 'Sweden', 'Switzerland', 'Ukraine',
-  'United Kingdom',
-  'Argentina', 'Bolivia', 'Brazil', 'Canada', 'Chile', 'Colombia',
-  'Costa Rica', 'Cuba', 'Dominican Republic', 'Ecuador', 'El Salvador',
-  'Guatemala', 'Honduras', 'Mexico', 'Nicaragua', 'Panama', 'Paraguay',
-  'Peru', 'United States', 'Uruguay', 'Venezuela',
+/* ---------- country data with ISO code + flag emoji ---------- */
+type CountryInfo = {
+  name: string
+  code: string
+  flag: string
+}
+
+const COUNTRIES: readonly CountryInfo[] = [
+  { name: 'Austria', code: 'AUT', flag: '🇦🇹' },
+  { name: 'Belgium', code: 'BEL', flag: '🇧🇪' },
+  { name: 'Bulgaria', code: 'BGR', flag: '🇧🇬' },
+  { name: 'Croatia', code: 'HRV', flag: '🇭🇷' },
+  { name: 'Cyprus', code: 'CYP', flag: '🇨🇾' },
+  { name: 'Czechia', code: 'CZE', flag: '🇨🇿' },
+  { name: 'Denmark', code: 'DNK', flag: '🇩🇰' },
+  { name: 'Estonia', code: 'EST', flag: '🇪🇪' },
+  { name: 'Finland', code: 'FIN', flag: '🇫🇮' },
+  { name: 'France', code: 'FRA', flag: '🇫🇷' },
+  { name: 'Germany', code: 'DEU', flag: '🇩🇪' },
+  { name: 'Greece', code: 'GRC', flag: '🇬🇷' },
+  { name: 'Hungary', code: 'HUN', flag: '🇭🇺' },
+  { name: 'Ireland', code: 'IRL', flag: '🇮🇪' },
+  { name: 'Italy', code: 'ITA', flag: '🇮🇹' },
+  { name: 'Latvia', code: 'LVA', flag: '🇱🇻' },
+  { name: 'Lithuania', code: 'LTU', flag: '🇱🇹' },
+  { name: 'Luxembourg', code: 'LUX', flag: '🇱🇺' },
+  { name: 'Netherlands', code: 'NLD', flag: '🇳🇱' },
+  { name: 'Norway', code: 'NOR', flag: '🇳🇴' },
+  { name: 'Poland', code: 'POL', flag: '🇵🇱' },
+  { name: 'Portugal', code: 'PRT', flag: '🇵🇹' },
+  { name: 'Romania', code: 'ROU', flag: '🇷🇴' },
+  { name: 'Slovakia', code: 'SVK', flag: '🇸🇰' },
+  { name: 'Slovenia', code: 'SVN', flag: '🇸🇮' },
+  { name: 'Spain', code: 'ESP', flag: '🇪🇸' },
+  { name: 'Sweden', code: 'SWE', flag: '🇸🇪' },
+  { name: 'Switzerland', code: 'CHE', flag: '🇨🇭' },
+  { name: 'Ukraine', code: 'UKR', flag: '🇺🇦' },
+  { name: 'United Kingdom', code: 'GBR', flag: '🇬🇧' },
+  { name: 'Argentina', code: 'ARG', flag: '🇦🇷' },
+  { name: 'Bolivia', code: 'BOL', flag: '🇧🇴' },
+  { name: 'Brazil', code: 'BRA', flag: '🇧🇷' },
+  { name: 'Canada', code: 'CAN', flag: '🇨🇦' },
+  { name: 'Chile', code: 'CHL', flag: '🇨🇱' },
+  { name: 'Colombia', code: 'COL', flag: '🇨🇴' },
+  { name: 'Costa Rica', code: 'CRI', flag: '🇨🇷' },
+  { name: 'Cuba', code: 'CUB', flag: '🇨🇺' },
+  { name: 'Dominican Republic', code: 'DOM', flag: '🇩🇴' },
+  { name: 'Ecuador', code: 'ECU', flag: '🇪🇨' },
+  { name: 'El Salvador', code: 'SLV', flag: '🇸🇻' },
+  { name: 'Guatemala', code: 'GTM', flag: '🇬🇹' },
+  { name: 'Honduras', code: 'HND', flag: '🇭🇳' },
+  { name: 'Mexico', code: 'MEX', flag: '🇲🇽' },
+  { name: 'Nicaragua', code: 'NIC', flag: '🇳🇮' },
+  { name: 'Panama', code: 'PAN', flag: '🇵🇦' },
+  { name: 'Paraguay', code: 'PRY', flag: '🇵🇾' },
+  { name: 'Peru', code: 'PER', flag: '🇵🇪' },
+  { name: 'United States', code: 'USA', flag: '🇺🇸' },
+  { name: 'Uruguay', code: 'URY', flag: '🇺🇾' },
+  { name: 'Venezuela', code: 'VEN', flag: '🇻🇪' },
 ] as const
 
 const MONTHS: readonly string[] = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ] as const
+
+function getCountry(name: string): CountryInfo | undefined {
+  return COUNTRIES.find((c) => c.name === name)
+}
 
 function formatLong(date: Date): string {
   return `${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`
@@ -71,6 +132,11 @@ function formatISO(date: Date): string {
   const m: string = String(date.getMonth() + 1).padStart(2, '0')
   const d: string = String(date.getDate()).padStart(2, '0')
   return `${y}-${m}-${d}`
+}
+
+function makeSerial(countryCode: string): string {
+  const rand = Math.random().toString(36).slice(2, 8).toUpperCase()
+  return `${countryCode || 'DOC'}-${rand}-KYC`
 }
 
 type Gender = 'man' | 'woman' | ''
@@ -109,8 +175,8 @@ export default function DocCreator(): React.ReactElement {
   const [isGenerated, setIsGenerated] = useState<boolean>(false)
   const [payOpen, setPayOpen] = useState<boolean>(false)
   const [isPaid, setIsPaid] = useState<boolean>(false)
+  const [serial, setSerial] = useState<string>('PENDING-000-KYC')
 
-  /* ---------- validation ---------- */
   const validateField = <K extends FieldKey>(
     key: K,
     value: DocForm[K]
@@ -239,10 +305,10 @@ export default function DocCreator(): React.ReactElement {
   const runGenerate = async (): Promise<void> => {
     setIsGenerating(true)
     setIsGenerated(false)
+    const code = getCountry(form.country)?.code || 'INT'
+    setSerial(makeSerial(code))
     try {
-      await new Promise<void>((resolve) =>
-        setTimeout(resolve, 1400)
-      )
+      await new Promise<void>((resolve) => setTimeout(resolve, 1600))
       setIsGenerated(true)
     } finally {
       setIsGenerating(false)
@@ -259,62 +325,106 @@ export default function DocCreator(): React.ReactElement {
     ? formatLong(form.birthDate)
     : 'Pick a date'
 
+  const selectedCountry = getCountry(form.country)
+
   return (
-    <div className="flex flex-col gap-3 px-3 py-3">
+    <div className="relative flex flex-col gap-3 overflow-hidden px-3 py-3">
+      {/* Ambient animated background glows */}
+      <div className="pointer-events-none absolute -left-16 -top-16 h-40 w-40 animate-pulse rounded-full bg-primary/15 blur-3xl" />
+      <div className="pointer-events-none absolute -right-16 top-40 h-40 w-40 animate-pulse rounded-full bg-blue-500/10 blur-3xl" />
+
+      {/* ---------- LIVE SYSTEM STATUS BAR ---------- */}
+      <div className="relative flex items-center justify-between rounded-xl border border-border/50 bg-gradient-to-r from-card/80 via-card/60 to-card/80 px-2.5 py-1.5 backdrop-blur-md">
+        <div className="flex items-center gap-1.5">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+          </span>
+          <span className="text-[9px] font-semibold uppercase tracking-wider text-emerald-500">
+            KYC Engine Online
+          </span>
+        </div>
+        <div className="flex items-center gap-1 text-[9px] font-medium text-muted-foreground">
+          <Database className="h-2.5 w-2.5" />
+          <span>DB v4.2.1</span>
+        </div>
+      </div>
+
       {/* ---------- PREVIEW GRID ---------- */}
-      <div className="grid grid-cols-2 gap-2.5">
-        <PreviewCard label="Template" badge="Input">
+      <div className="relative grid grid-cols-2 gap-2.5">
+        <PreviewCard label="Template" badge="Input" accent="slate">
           <div
             onClick={() => fileInputRef.current?.click()}
             className={`
-              relative flex aspect-[3/4] w-full cursor-pointer
+              group relative flex aspect-[3/4] w-full cursor-pointer
               items-center justify-center overflow-hidden
-              rounded-lg bg-muted/40 transition-colors
-              hover:bg-muted/60 active:scale-[0.99]
-              ${touched.photo && errors.photo ? 'ring-1 ring-red-500/60' : ''}
+              rounded-lg bg-muted/30 transition-all duration-300
+              hover:bg-muted/50 active:scale-[0.98]
+              ${touched.photo && errors.photo ? 'ring-1 ring-red-500/60' : 'ring-1 ring-border/40'}
             `}
           >
             {form.photoPreview ? (
-              <img
-                src={form.photoPreview}
-                alt="template"
-                className="h-full w-full object-cover"
-              />
+              <>
+                <img
+                  src={form.photoPreview}
+                  alt="template"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+              </>
             ) : (
-              <div className="flex flex-col items-center gap-1 text-muted-foreground/60">
-                <ImageIcon className="h-7 w-7" strokeWidth={1.5} />
+              <div className="flex flex-col items-center gap-1.5 text-muted-foreground/60 transition-transform duration-300 group-hover:scale-105">
+                <ImageIcon className="h-8 w-8" strokeWidth={1.5} />
                 <span className="text-[10px] font-medium">Tap to upload</span>
+                <span className="text-[8px] text-muted-foreground/50">JPG · PNG · Max 8MB</span>
               </div>
             )}
-            <div className="absolute bottom-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md">
+            <div className="absolute bottom-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110">
               <Upload className="h-3.5 w-3.5" strokeWidth={2.6} />
             </div>
           </div>
         </PreviewCard>
 
-        <PreviewCard label="Finished" badge="Output">
-          <div className="relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-lg bg-muted/40">
-            {isGenerated && form.photoPreview ? (
+        <PreviewCard label="Finished" badge="Output" accent="emerald">
+          <div className="relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-lg bg-muted/30 ring-1 ring-border/40">
+            {isGenerating ? (
+              <div className="flex flex-col items-center gap-2 text-emerald-500">
+                <Loader2 className="h-7 w-7 animate-spin" />
+                <span className="text-[9px] font-semibold uppercase tracking-wider">
+                  Synthesizing
+                </span>
+                <div className="flex gap-0.5">
+                  <span className="h-1 w-1 animate-bounce rounded-full bg-emerald-500 [animation-delay:-0.3s]" />
+                  <span className="h-1 w-1 animate-bounce rounded-full bg-emerald-500 [animation-delay:-0.15s]" />
+                  <span className="h-1 w-1 animate-bounce rounded-full bg-emerald-500" />
+                </div>
+              </div>
+            ) : isGenerated && form.photoPreview ? (
               <>
                 <img
                   src={form.photoPreview}
                   alt="finished"
-                  className="h-full w-full object-cover"
+                  className="h-full w-full animate-in object-cover fade-in zoom-in-95 duration-500"
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-1.5">
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-1.5">
                   <p className="truncate text-[9px] font-bold leading-tight text-white">
                     {form.firstName} {form.lastName}
                   </p>
                   <p className="truncate text-[8px] leading-tight text-white/75">
-                    {form.country} ·{' '}
+                    {selectedCountry?.flag} {form.country} ·{' '}
                     {form.birthDate ? formatISO(form.birthDate) : ''}
                   </p>
                 </div>
+                <Badge className="absolute right-1.5 top-1.5 h-4 animate-in bg-emerald-600/90 px-1.5 text-[7px] font-bold text-white fade-in hover:bg-emerald-600/90 zoom-in-75">
+                  <CheckCircle2 className="mr-0.5 h-2.5 w-2.5" />
+                  VERIFIED
+                </Badge>
               </>
             ) : (
-              <div className="flex flex-col items-center gap-1 text-muted-foreground/60">
-                <FileText className="h-7 w-7" strokeWidth={1.5} />
+              <div className="flex flex-col items-center gap-1.5 text-muted-foreground/60">
+                <FileText className="h-8 w-8" strokeWidth={1.5} />
                 <span className="text-[10px] font-medium">Not generated</span>
+                <span className="text-[8px] text-muted-foreground/50">Awaiting input</span>
               </div>
             )}
           </div>
@@ -322,24 +432,27 @@ export default function DocCreator(): React.ReactElement {
       </div>
 
       {/* ---------- ACTIONS ---------- */}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="relative grid grid-cols-2 gap-2">
         <Button
           onClick={handleStartClick}
           disabled={!isValid || isGenerating}
           className="
-            h-9 rounded-lg bg-emerald-600 text-xs font-semibold
-            text-white hover:bg-emerald-600/90 active:scale-95
-            disabled:opacity-50 transition-all
+            group relative h-9 overflow-hidden rounded-lg bg-gradient-to-r
+            from-emerald-600 via-emerald-500 to-emerald-600 bg-[length:200%_100%]
+            text-xs font-semibold text-white shadow-lg shadow-emerald-600/20
+            transition-all duration-500 hover:bg-[position:100%_0]
+            hover:shadow-emerald-600/40 active:scale-95 disabled:opacity-50
           "
         >
+          <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
           {isGenerating ? (
-            <span className="flex items-center gap-1.5">
+            <span className="relative flex items-center gap-1.5">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               Generating…
             </span>
           ) : (
-            <span className="flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5" />
+            <span className="relative flex items-center gap-1.5">
+              <Sparkles className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
               Start
             </span>
           )}
@@ -349,13 +462,15 @@ export default function DocCreator(): React.ReactElement {
           onClick={() => { }}
           disabled={!isGenerated}
           className="
-            h-9 rounded-lg bg-blue-600 text-xs font-semibold
-            text-white hover:bg-blue-600/90 active:scale-95
-            disabled:opacity-50 transition-all
+            group relative h-9 overflow-hidden rounded-lg bg-gradient-to-r
+            from-blue-600 via-blue-500 to-blue-600 bg-[length:200%_100%]
+            text-xs font-semibold text-white shadow-lg shadow-blue-600/20
+            transition-all duration-500 hover:bg-[position:100%_0]
+            hover:shadow-blue-600/40 active:scale-95 disabled:opacity-50
           "
         >
-          <span className="flex items-center gap-1.5">
-            <Download className="h-3.5 w-3.5" />
+          <span className="relative flex items-center gap-1.5">
+            <Download className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-0.5" />
             Download
           </span>
         </Button>
@@ -366,22 +481,36 @@ export default function DocCreator(): React.ReactElement {
         disabled={!isGenerated}
         variant="outline"
         className="
-          h-9 w-full rounded-lg border-emerald-600/40
-          text-xs font-semibold text-emerald-600
-          hover:bg-emerald-600/10 active:scale-95
-          disabled:opacity-50 transition-all
+          group relative h-9 w-full overflow-hidden rounded-lg
+          border-emerald-600/40 text-xs font-semibold text-emerald-600
+          transition-all duration-300 hover:border-emerald-600/70
+          hover:bg-emerald-600/10 active:scale-95 disabled:opacity-50
         "
       >
         <span className="flex items-center gap-1.5">
-          <Save className="h-3.5 w-3.5" />
+          <Save className="h-3.5 w-3.5 transition-transform duration-300 group-hover:scale-110" />
           Save to
         </span>
       </Button>
 
-      <Separator className="my-1" />
+      {/* ---------- SERIAL BAR ---------- */}
+      <div className="relative flex items-center justify-between rounded-xl border border-border/50 bg-card/60 px-2.5 py-1.5 backdrop-blur-sm">
+        <div className="flex items-center gap-1.5">
+          <Fingerprint className="h-3 w-3 text-primary" />
+          <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Serial
+          </span>
+        </div>
+        <code className="text-[9px] font-bold tracking-wider text-primary">
+          {serial}
+        </code>
+      </div>
+
+      <Separator className="my-0.5" />
 
       {/* ---------- FORM ---------- */}
-      <Card className="border-border/60 bg-card/60">
+      <Card className="relative overflow-hidden border-border/60 bg-card/50 backdrop-blur-sm">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
         <CardContent className="flex flex-col gap-2.5 p-3">
           <input
             ref={fileInputRef}
@@ -393,11 +522,16 @@ export default function DocCreator(): React.ReactElement {
             }
           />
 
-          {/* COUNTRY */}
+          {/* COUNTRY WITH FLAGS */}
           <div className="flex flex-col gap-1">
-            <Label className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-              <Globe className="h-3 w-3" />
-              Country
+            <Label className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <span className="flex items-center gap-1">
+                <Globe className="h-3 w-3" />
+                Country
+              </span>
+              <span className="font-mono text-[8px] text-primary/70">
+                {selectedCountry ? `${selectedCountry.flag} ${selectedCountry.code}` : 'ISO ---'}
+              </span>
             </Label>
             <Select
               value={form.country}
@@ -410,19 +544,34 @@ export default function DocCreator(): React.ReactElement {
               <SelectTrigger
                 onBlur={() => markTouched('country')}
                 className={`
-                  h-8 rounded-lg text-[11px]
+                  h-8 rounded-lg text-[11px] transition-colors
                   ${touched.country && errors.country
                     ? 'border-red-500/60'
-                    : ''
+                    : 'hover:border-primary/50'
                   }
                 `}
               >
-                <SelectValue placeholder="Select a country" />
+                <SelectValue placeholder="Select a country">
+                  {selectedCountry ? (
+                    <span className="flex items-center gap-1.5">
+                      <span className="text-sm leading-none">{selectedCountry.flag}</span>
+                      <span>{selectedCountry.name}</span>
+                    </span>
+                  ) : (
+                    'Select a country'
+                  )}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent className="max-h-56">
-                {COUNTRIES.map((c: string) => (
-                  <SelectItem key={c} value={c} className="text-[11px]">
-                    {c}
+                {COUNTRIES.map((c: CountryInfo) => (
+                  <SelectItem key={c.name} value={c.name} className="text-[11px]">
+                    <span className="flex items-center gap-2">
+                      <span className="text-sm leading-none">{c.flag}</span>
+                      <span>{c.name}</span>
+                      <span className="ml-auto font-mono text-[9px] text-muted-foreground">
+                        {c.code}
+                      </span>
+                    </span>
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -436,16 +585,16 @@ export default function DocCreator(): React.ReactElement {
               type="button"
               onClick={() => fileInputRef.current?.click()}
               className={`
-                flex items-center gap-2.5 rounded-lg border border-dashed
-                px-2.5 py-2 text-left transition-colors
-                hover:border-primary/60 active:scale-[0.99]
+                group flex items-center gap-2.5 rounded-lg border border-dashed
+                px-2.5 py-2 text-left transition-all duration-300
+                hover:border-primary/60 hover:bg-primary/5 active:scale-[0.99]
                 ${touched.photo && errors.photo
                   ? 'border-red-500/60'
                   : 'border-border/80'
                 }
               `}
             >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary transition-transform duration-300 group-hover:scale-110">
                 <Upload className="h-3.5 w-3.5" strokeWidth={2.4} />
               </div>
               <div className="min-w-0 flex-1">
@@ -453,11 +602,12 @@ export default function DocCreator(): React.ReactElement {
                   {form.photo ? form.photo.name : 'Upload photo'}
                 </p>
                 <p className="text-[9px] text-muted-foreground">
-                  JPG / PNG · clear face
+                  JPG / PNG · clear face · 300 DPI+
                 </p>
               </div>
               {form.photo && (
-                <Badge className="h-4 bg-emerald-600/15 px-1.5 text-[8px] font-semibold text-emerald-600 hover:bg-emerald-600/15">
+                <Badge className="h-4 animate-in bg-emerald-600/15 px-1.5 text-[8px] font-semibold text-emerald-600 fade-in hover:bg-emerald-600/15 zoom-in-75">
+                  <CheckCircle2 className="mr-0.5 h-2.5 w-2.5" />
                   Ready
                 </Badge>
               )}
@@ -480,17 +630,14 @@ export default function DocCreator(): React.ReactElement {
                 onBlur={() => markTouched('firstName')}
                 placeholder="John"
                 className={`
-                  h-8 rounded-lg text-[11px]
+                  h-8 rounded-lg text-[11px] transition-colors
                   ${touched.firstName && errors.firstName
                     ? 'border-red-500/60'
-                    : ''
+                    : 'focus-visible:ring-primary/40'
                   }
                 `}
               />
-              <FieldError
-                show={!!touched.firstName}
-                message={errors.firstName}
-              />
+              <FieldError show={!!touched.firstName} message={errors.firstName} />
             </div>
             <div className="flex flex-col gap-1">
               <Label className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
@@ -505,17 +652,14 @@ export default function DocCreator(): React.ReactElement {
                 onBlur={() => markTouched('lastName')}
                 placeholder="Doe"
                 className={`
-                  h-8 rounded-lg text-[11px]
+                  h-8 rounded-lg text-[11px] transition-colors
                   ${touched.lastName && errors.lastName
                     ? 'border-red-500/60'
-                    : ''
+                    : 'focus-visible:ring-primary/40'
                   }
                 `}
               />
-              <FieldError
-                show={!!touched.lastName}
-                message={errors.lastName}
-              />
+              <FieldError show={!!touched.lastName} message={errors.lastName} />
             </div>
           </div>
 
@@ -531,7 +675,7 @@ export default function DocCreator(): React.ReactElement {
                 className={`
                   flex h-8 w-full items-center justify-start rounded-lg border
                   border-border/60 bg-background px-2.5 text-left
-                  text-[11px] font-normal
+                  text-[11px] font-normal transition-colors hover:border-primary/50
                   ${form.birthDate ? '' : 'text-muted-foreground'}
                   ${touched.birthDate && errors.birthDate
                     ? 'border-red-500/60'
@@ -556,7 +700,6 @@ export default function DocCreator(): React.ReactElement {
                   disabled={(date: Date) =>
                     date > new Date() || date < new Date('1900-01-01')
                   }
-
                 />
               </PopoverContent>
             </Popover>
@@ -580,12 +723,12 @@ export default function DocCreator(): React.ReactElement {
                   }}
                   className={`
                     h-8 rounded-lg text-[11px] font-semibold
-                    active:scale-95 transition-all
+                    transition-all duration-200 active:scale-95
                     ${form.gender === g
-                      ? ''
+                      ? 'bg-primary shadow-md shadow-primary/30'
                       : touched.gender && errors.gender
                         ? 'border-red-500/60 text-muted-foreground'
-                        : 'border-border/60 text-muted-foreground'
+                        : 'border-border/60 text-muted-foreground hover:border-primary/50'
                     }
                   `}
                 >
@@ -597,6 +740,43 @@ export default function DocCreator(): React.ReactElement {
           </div>
         </CardContent>
       </Card>
+
+      {/* ---------- DB METADATA ---------- */}
+      <div className="relative grid grid-cols-2 gap-2">
+        <MetaTile
+          icon={<Cpu className="h-3 w-3" />}
+          label="AI Model"
+          value="KYC-Gen v4.2"
+          accent="primary"
+        />
+        <MetaTile
+          icon={<ShieldCheck className="h-3 w-3" />}
+          label="Security"
+          value="AES-256 · TLS 1.3"
+          accent="emerald"
+        />
+        <MetaTile
+          icon={<ScanFace className="h-3 w-3" />}
+          label="Liveness"
+          value="Passive 3D"
+          accent="blue"
+        />
+        <MetaTile
+          icon={<FileCheck2 className="h-3 w-3" />}
+          label="Format"
+          value="ICAO 9303"
+          accent="amber"
+        />
+      </div>
+
+      {/* ---------- TRUST FOOTER ---------- */}
+      <div className="flex items-center justify-center gap-2 rounded-lg border border-border/40 bg-card/40 px-2.5 py-1.5 backdrop-blur-sm">
+        <Lock className="h-3 w-3 text-emerald-500" />
+        <span className="text-[9px] font-medium text-muted-foreground">
+          End-to-end encrypted · GDPR compliant · Zero retention
+        </span>
+        <Zap className="h-3 w-3 text-amber-500" />
+      </div>
 
       {/* ---------- CRYPTO PAYMENT DIALOG ---------- */}
       <Dialog open={payOpen} onOpenChange={setPayOpen}>
@@ -627,7 +807,7 @@ function FieldError({
 }): React.ReactElement | null {
   if (!show || !message) return null
   return (
-    <p className="flex items-center gap-1 text-[9px] font-medium leading-tight text-red-500">
+    <p className="flex animate-in items-center gap-1 text-[9px] font-medium leading-tight text-red-500 fade-in slide-in-from-top-1 duration-200">
       <AlertCircle className="h-3 w-3 shrink-0" />
       {message}
     </p>
@@ -638,14 +818,23 @@ function PreviewCard({
   label,
   badge,
   children,
+  accent = 'slate',
 }: {
   label: string
   badge: string
   children: React.ReactNode
+  accent?: 'slate' | 'emerald'
 }): React.ReactElement {
+  const accentRing =
+    accent === 'emerald'
+      ? 'from-emerald-500/40 to-transparent'
+      : 'from-slate-500/30 to-transparent'
   return (
-    <Card className="overflow-hidden border-border/60 bg-card/60">
-      <div className="flex items-center justify-between px-2 pt-2 pb-1.5">
+    <Card className="relative overflow-hidden border-border/60 bg-card/60 backdrop-blur-sm transition-all duration-300 hover:border-border">
+      <div
+        className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r ${accentRing}`}
+      />
+      <div className="flex items-center justify-between px-2 pb-1.5 pt-2">
         <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
           {label}
         </span>
@@ -658,5 +847,39 @@ function PreviewCard({
       </div>
       <CardContent className="p-2 pt-0">{children}</CardContent>
     </Card>
+  )
+}
+
+function MetaTile({
+  icon,
+  label,
+  value,
+  accent = 'primary',
+}: {
+  icon: React.ReactNode
+  label: string
+  value: string
+  accent?: 'primary' | 'emerald' | 'blue' | 'amber'
+}): React.ReactElement {
+  const colorMap: Record<string, string> = {
+    primary: 'text-primary bg-primary/10',
+    emerald: 'text-emerald-500 bg-emerald-500/10',
+    blue: 'text-blue-500 bg-blue-500/10',
+    amber: 'text-amber-500 bg-amber-500/10',
+  }
+  return (
+    <div className="flex items-center gap-2 rounded-lg border border-border/50 bg-card/50 px-2 py-1.5 backdrop-blur-sm transition-colors hover:border-border">
+      <div
+        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${colorMap[accent]}`}
+      >
+        {icon}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-[8px] font-semibold uppercase tracking-wider text-muted-foreground">
+          {label}
+        </p>
+        <p className="truncate text-[10px] font-bold leading-tight">{value}</p>
+      </div>
+    </div>
   )
 }

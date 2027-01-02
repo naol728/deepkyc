@@ -7,9 +7,9 @@ import { Separator } from '@/components/ui/separator'
 const DISCOUNT_PERCENT = 20
 
 const PLANS = [
-    { id: 'monthly', label: 'Monthly', price: 50 },
-    { id: 'yearly', label: 'Yearly', price: 500 },
-    { id: 'lifetime', label: 'Lifetime', price: 1000 },
+    { id: 'monthly', label: 'Monthly', price: 10 },
+    { id: 'yearly', label: 'Yearly', price: 50 },
+    { id: 'lifetime', label: 'Lifetime', price: 300 },
 ] as const
 
 const CHAINS = [
